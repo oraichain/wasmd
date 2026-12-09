@@ -5,7 +5,7 @@ go 1.23.6
 toolchain go1.23.8
 
 require (
-	github.com/CosmWasm/wasmvm/v2 v2.2.9
+	github.com/CosmWasm/wasmvm/v2 v2.2.11
 	github.com/CosmosContracts/juno/v18/x/clock v0.0.0-00010101000000-000000000000
 	github.com/cosmos/cosmos-proto v1.0.0-beta.5
 	github.com/cosmos/cosmos-sdk v0.50.13
@@ -285,16 +285,21 @@ replace (
 	// Private security fix (embargo, see priv_wasmd_sec PR #6). The nominal
 	// require above has no public release; this redirects the actual fetch to
 	// the private fork at the same version. Keep both in lockstep when bumping.
-	// github.com/CosmWasm/wasmvm/v2 => github.com/CosmWasm/priv_wasmvm_sec/v2 v2.2.9-rc.3
+	// github.com/CosmWasm/wasmvm/v2 => github.com/sec-cosmos/cosmos-wasmvm-priv-dec-1-2026/v2 v2.2.11-rc.4
 
 	github.com/CosmosContracts/juno/v18/x/clock => github.com/oraichain/juno/x/clock v0.0.0-20240911045127-feca1b18c597
 	github.com/CosmosContracts/juno/v18/x/globalfee => github.com/oraichain/juno/x/globalfee v0.0.0-20250312030216-ffe51b3d33e8
 
-	github.com/cometbft/cometbft => github.com/oraichain/cometbft v0.38.6-0.20260115035732-0dc4c91f67e0
+	// github.com/cometbft/cometbft => github.com/oraichain/cometbft v0.38.6-0.20260115035732-0dc4c91f67e0
+	// oraichain/cometbft @ ff86e614a0d042873fe79ba2a6a071383b6aa174 (patch comet sec)
+	github.com/cometbft/cometbft => github.com/oraichain/cometbft v0.38.6-0.20261201044822-ff86e614a0d0
 
 	// go list -m -json github.com/oraichain/cometbft@ee1321d28d8ce7633e9a229b7175f6571629f917 | jq '.|"\(.Path) \(.Version)"' -r
 	//upstream-evm
-	github.com/cosmos/cosmos-sdk => github.com/oraichain/cosmos-sdk v0.50.5-0.20250424103535-b341b75429de
+	// github.com/cosmos/cosmos-sdk => github.com/oraichain/cosmos-sdk v0.50.5-0.20250424103535-b341b75429de
+
+	// oraichain/cosmos-sdk @ d0fb2344f4ceb88f628f29607972909dce0fc139 (add timeout block)
+	github.com/cosmos/cosmos-sdk => github.com/oraichain/cosmos-sdk v0.50.5-0.20261201041612-d0fb2344f4ce
 
 	github.com/cosmos/evm => github.com/oraichain/evm v0.0.0-20250426030020-eaf7653531d8
 	// indexer and timestamp added

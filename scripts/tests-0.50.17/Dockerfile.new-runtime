@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+#
+# Packages the pre-built release binary (static + PIE, linux/amd64, produced by
+# scripts/docker-build-release.sh on the fix/pump-sec-dependencies branch, with the
+# private wasmvm / cosmos-sdk / cometbft forks) into a minimal runtime image.
+# It is the SAME file that gets published — this test does not recompile it.
+# Fully static, so no libwasmvm*.so to copy. Pure COPY: no Go toolchain, no
+# network, no SSH needed here.
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl jq binutils \
+    && rm -rf /var/lib/apt/lists/*
+COPY bin/new/oraid /usr/bin/oraid
+ENV HOME=/orai
+WORKDIR /orai
+EXPOSE 26656 26657 1317 9090
+ENTRYPOINT ["oraid"]
