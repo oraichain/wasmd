@@ -1,0 +1,7 @@
+# syntax=docker/dockerfile:1
+# OLD = the published v0.50.17 release binary (static), not recompiled.
+FROM debian:bookworm-slim
+COPY bin/old/oraid /usr/bin/oraid
+ENV HOME=/orai
+WORKDIR /orai
+ENTRYPOINT ["oraid"]

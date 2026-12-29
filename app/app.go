@@ -165,6 +165,9 @@ import (
 	enccodec "github.com/cosmos/evm/encoding/codec"
 	erc20types "github.com/cosmos/evm/x/erc20/types"
 
+	"github.com/CosmWasm/wasmd/x/bridgeliquidity"
+	bridgeliquiditykeeper "github.com/CosmWasm/wasmd/x/bridgeliquidity/keeper"
+	bridgeliquiditytypes "github.com/CosmWasm/wasmd/x/bridgeliquidity/types"
 	"github.com/CosmWasm/wasmd/x/txfees"
 	txfeeskeeper "github.com/CosmWasm/wasmd/x/txfees/keeper"
 	txfeestypes "github.com/CosmWasm/wasmd/x/txfees/types"
@@ -232,6 +235,7 @@ var maccPerms = map[string][]string{
 	erc20types.ModuleName:        {authtypes.Minter, authtypes.Burner},
 	precisebanktypes.ModuleName:  {authtypes.Minter, authtypes.Burner}, // used for reserve account to back fractional amounts
 
+	bridgeliquiditytypes.ModuleName: nil, // only holds and sends coins; must not mint or burn
 }
 
 var (
@@ -291,8 +295,9 @@ type WasmApp struct {
 	PacketForwardKeeper *packetforwardkeeper.Keeper
 	TokenFactoryKeeper  tokenfactorykeeper.Keeper
 
-	GlobalFeeKeeper globalfeekeeper.Keeper
-	TxFeesKeeper    txfeeskeeper.Keeper
+	GlobalFeeKeeper       globalfeekeeper.Keeper
+	TxFeesKeeper          txfeeskeeper.Keeper
+	BridgeLiquidityKeeper bridgeliquiditykeeper.Keeper
 
 	// Middleware wrapper
 	Ics20WasmHooks   *ibchooks.WasmHooks
@@ -796,6 +801,12 @@ func NewWasmApp(
 	)
 	RegisterBankSendRestrictions(app.BankKeeper, app.TxFeesKeeper)
 
+	app.BridgeLiquidityKeeper = bridgeliquiditykeeper.NewKeeper(
+		app.BankKeeper,
+		txfeestypes.FoundationGroupPolicyAddress,
+		bridgeliquiditytypes.BridgeAddress,
+	)
+
 	app.TokenFactoryKeeper = tokenfactorykeeper.NewKeeper(
 		keys[tokenfactorytypes.StoreKey],
 		app.GetSubspace(tokenfactorytypes.ModuleName),
@@ -895,6 +906,7 @@ func NewWasmApp(
 		packetforward.NewAppModule(app.PacketForwardKeeper, app.GetSubspace(packetforwardtypes.ModuleName)),
 		tokenfactory.NewAppModule(app.TokenFactoryKeeper, app.AccountKeeper, app.BankKeeper),
 		txfees.NewAppModule(app.TxFeesKeeper),
+		bridgeliquidity.NewAppModule(app.BridgeLiquidityKeeper),
 	)
 
 	// BasicModuleManager defines the module BasicManager is in charge of setting up basic,

@@ -15,6 +15,7 @@ import (
 	v05015 "github.com/CosmWasm/wasmd/app/upgrades/v05015"
 	v05016 "github.com/CosmWasm/wasmd/app/upgrades/v05016"
 	v05017 "github.com/CosmWasm/wasmd/app/upgrades/v05017"
+	v05018 "github.com/CosmWasm/wasmd/app/upgrades/v05018"
 	v0502 "github.com/CosmWasm/wasmd/app/upgrades/v0502"
 	v0503 "github.com/CosmWasm/wasmd/app/upgrades/v0503"
 	v0504 "github.com/CosmWasm/wasmd/app/upgrades/v0504"
@@ -69,6 +70,7 @@ var Upgrades = []upgrades.Upgrade{
 	v05015.Upgrade,
 	v05016.Upgrade,
 	v05017.Upgrade,
+	v05018.Upgrade,
 }
 
 // Forks list of chain hard forks executed at a fixed height via BeginBlocker.

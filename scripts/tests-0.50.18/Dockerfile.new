@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+# NEW = the current working tree (context prepared by 00-build.sh), dynamically
+# linked against libwasmvm.
+FROM golang:1.23.8-bookworm AS builder
+WORKDIR /src
+COPY . .
+ARG VERSION
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    set -eux; go mod download; \
+    cp "$(go list -m -f '{{.Dir}}' github.com/CosmWasm/wasmvm/v2)/internal/api/libwasmvm.$(uname -m).so" /usr/lib/; \
+    go build -p 4 -mod=readonly -tags netgo -o /out/oraid \
+      -ldflags "-X github.com/cosmos/cosmos-sdk/version.Name=orai \
+                -X github.com/cosmos/cosmos-sdk/version.AppName=oraid \
+                -X github.com/cosmos/cosmos-sdk/version.Version=${VERSION} \
+                -X github.com/CosmWasm/wasmd/app.Bech32Prefix=orai" \
+      ./cmd/wasmd
+
+FROM debian:bookworm-slim
+COPY --from=builder /out/oraid /usr/bin/oraid
+COPY --from=builder /usr/lib/libwasmvm.*.so /usr/lib/
+RUN ldconfig
+ENV HOME=/orai
+WORKDIR /orai
+ENTRYPOINT ["oraid"]

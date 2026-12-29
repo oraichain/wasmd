@@ -1,0 +1,38 @@
+name: tests-05018
+services:
+  node1:
+    image: ${NODE_IMAGE:-tests-0.50.18-old:local}
+    container_name: tests-0.50.18-node1
+    hostname: node1
+    volumes: [./data/node1:/orai/.oraid]
+    ports: ["127.0.0.1:27657:26657"]
+    command: [start, --home=/orai/.oraid, --minimum-gas-prices=0.0025orai, --rpc.laddr=tcp://0.0.0.0:26657]
+    networks: { net: { ipv4_address: 172.30.0.11 } }
+    restart: "no"
+
+  node2:
+    image: ${NODE_IMAGE:-tests-0.50.18-old:local}
+    container_name: tests-0.50.18-node2
+    hostname: node2
+    volumes: [./data/node2:/orai/.oraid]
+    ports: ["127.0.0.1:27658:26657"]
+    command: [start, --home=/orai/.oraid, --minimum-gas-prices=0.0025orai, --rpc.laddr=tcp://0.0.0.0:26657]
+    networks: { net: { ipv4_address: 172.30.0.12 } }
+    restart: "no"
+
+  node3:
+    image: ${NODE_IMAGE:-tests-0.50.18-old:local}
+    container_name: tests-0.50.18-node3
+    hostname: node3
+    volumes: [./data/node3:/orai/.oraid]
+    ports: ["127.0.0.1:27659:26657"]
+    command: [start, --home=/orai/.oraid, --minimum-gas-prices=0.0025orai, --rpc.laddr=tcp://0.0.0.0:26657]
+    networks: { net: { ipv4_address: 172.30.0.13 } }
+    restart: "no"
+
+networks:
+  net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
