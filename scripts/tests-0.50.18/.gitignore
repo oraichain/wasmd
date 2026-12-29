@@ -1,0 +1,4 @@
+data/
+bin/
+docker-compose.override.yml
+*.log

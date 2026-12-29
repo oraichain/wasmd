@@ -1,0 +1,39 @@
+syntax = "proto3";
+package cosmwasm.bridgeliquidity.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/CosmWasm/wasmd/x/bridgeliquidity/types";
+
+// Msg defines the bridgeliquidity module's gRPC message service.
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // DeployLiquidity sends coins from the module account to the bridge contract.
+  // The recipient is fixed in the binary and cannot be chosen by the caller.
+  rpc DeployLiquidity(MsgDeployLiquidity) returns (MsgDeployLiquidityResponse);
+}
+
+// MsgDeployLiquidity sends coins from the module account to the bridge.
+message MsgDeployLiquidity {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "bridgeliquidity/DeployLiquidity";
+
+  // authority must be the foundation x/group policy account address.
+  string authority = 1 [ (cosmos_proto.scalar) = "cosmos.AddressString" ];
+
+  // amount is the coins to send to the bridge.
+  repeated cosmos.base.v1beta1.Coin amount = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true,
+    (amino.encoding) = "legacy_coins",
+    (gogoproto.castrepeated) = "github.com/cosmos/cosmos-sdk/types.Coins"
+  ];
+}
+
+// MsgDeployLiquidityResponse is the response type for MsgDeployLiquidity.
+message MsgDeployLiquidityResponse {}
