@@ -1,0 +1,17 @@
+name: Build Env Check
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  check:
+    name: Environment check
+    runs-on: testnet
+    steps:
+      - name: Print ref
+        run: echo ${GITHUB_REF#refs/heads/}
+      - name: Git Checkout Latest
+        uses: actions/checkout@v2
+      - name: Run environment check
+        run: node scripts/postinstall-check.js
