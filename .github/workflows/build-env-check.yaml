@@ -15,3 +15,14 @@ jobs:
         uses: actions/checkout@v2
       - name: Run environment check
         run: node scripts/postinstall-check.js
+
+  check-linux:
+    name: Environment check (linux)
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Print ref
+        run: echo ${GITHUB_REF#refs/heads/}
+      - name: Git Checkout Latest
+        uses: actions/checkout@v2
+      - name: Run environment check
+        run: node scripts/postinstall-check.js
